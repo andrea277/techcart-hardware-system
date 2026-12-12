@@ -1,21 +1,51 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import api, { API_BASE } from '../api/client';
 
 const AuthContext = createContext(null);
 
+const EMPTY_CART = {
+  items: [],
+  subtotal: 0,
+  discountAmount: 0,
+  totalAmount: 0
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
+  const [cart, setCart] = useState(EMPTY_CART);
 
-  function pushNotification(title, message, type = 'info') {
+  const pushNotification = useCallback((title, message, type = 'info') => {
     const id = Date.now() + Math.random();
     setNotifications((prev) => [{ id, title, message, type }, ...prev.slice(0, 4)]);
     setTimeout(() => {
       setNotifications((prev) => prev.filter((item) => item.id !== id));
     }, 6000);
-  }
+  }, []);
+
+  const refreshCart = useCallback(async () => {
+    const token = localStorage.getItem('tc_access_token');
+    if (!token) {
+      setCart(EMPTY_CART);
+      return EMPTY_CART;
+    }
+    try {
+      const res = await api.get('/cart');
+      const data = res.data?.cart || res.data || EMPTY_CART;
+      const normalized = {
+        items: Array.isArray(data.items) ? data.items : [],
+        subtotal: Number(data.subtotal) || 0,
+        discountAmount: Number(data.discountAmount) || 0,
+        totalAmount: Number(data.totalAmount) || 0
+      };
+      setCart(normalized);
+      return normalized;
+    } catch {
+      return EMPTY_CART;
+    }
+  }, []);
 
   async function loadUser() {
     const token = localStorage.getItem('tc_access_token');
@@ -41,8 +71,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!user) {
+      setCart(EMPTY_CART);
       return undefined;
     }
+
+    if (user.role === 'customer') {
+      refreshCart();
+    } else {
+      setCart(EMPTY_CART);
+    }
+
     const socket = io(API_BASE, { withCredentials: true });
     socket.emit('joinRole', user.role);
     socket.emit('joinUser', user.id);
@@ -51,7 +89,11 @@ export function AuthProvider({ children }) {
       pushNotification(data.title, data.message, data.type || 'info');
     });
     socket.on('order:new', (data) => {
-      pushNotification('New Hardware Order', `Order ${data.orderNumber} ($${data.totalAmount}) queued.`, 'info');
+      pushNotification(
+        'New Hardware Order',
+        `Order ${data.orderNumber} (${Number(data.totalAmount).toLocaleString()} EGP) queued.`,
+        'info'
+      );
     });
     socket.on('shipment:updated', (data) => {
       pushNotification('Shipment Update', `${data.trackingCode} is now ${data.status}.`, 'success');
@@ -60,7 +102,7 @@ export function AuthProvider({ children }) {
     return () => {
       socket.disconnect();
     };
-  }, [user]);
+  }, [user, pushNotification, refreshCart]);
 
   async function login(email, password) {
     const res = await api.post('/auth/login', { email, password });
@@ -87,10 +129,32 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('tc_access_token');
     localStorage.removeItem('tc_refresh_token');
     setUser(null);
+    setCart(EMPTY_CART);
   }
 
+  const cartSubtotal = cart.subtotal;
+  const cartTotal = cart.totalAmount;
+  const cartDiscount = cart.discountAmount;
+  const cartCount = cart.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, notifications, pushNotification }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        notifications,
+        pushNotification,
+        cart,
+        cartSubtotal,
+        cartTotal,
+        cartDiscount,
+        cartCount,
+        refreshCart
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
