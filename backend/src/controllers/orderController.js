@@ -7,6 +7,9 @@ const { createPaymentIntent } = require('../services/paymentService');
 const { enqueueJob } = require('../services/jobQueue');
 const { emitEvent } = require('../services/socketService');
 
+const DISCOUNT_THRESHOLD = 10000;
+const DISCOUNT_RATE = 0.1;
+
 async function checkout(req, res, next) {
   try {
     const { street, city, phone } = req.body;
@@ -21,7 +24,7 @@ async function checkout(req, res, next) {
 
     const orderItems = [];
     const vendorIds = new Set();
-    let totalAmount = 0;
+    let subtotal = 0;
 
     for (let i = 0; i < cart.items.length; i++) {
       const item = cart.items[i];
@@ -39,8 +42,11 @@ async function checkout(req, res, next) {
         quantity: item.quantity
       });
       vendorIds.add(String(product.vendor));
-      totalAmount += product.price * item.quantity;
+      subtotal += product.price * item.quantity;
     }
+
+    const discountAmount = subtotal >= DISCOUNT_THRESHOLD ? Math.round(subtotal * DISCOUNT_RATE) : 0;
+    const totalAmount = subtotal - discountAmount;
 
     const orderNumber = `TC-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
     const payment = await createPaymentIntent(totalAmount, { orderNumber, userId: String(req.user._id) });
@@ -114,7 +120,7 @@ async function checkout(req, res, next) {
       totalAmount: order.totalAmount
     });
 
-    res.status(201).json({ order, shipments, payment });
+    res.status(201).json({ order, shipments, payment, subtotal, discountAmount });
   } catch (error) {
     next(error);
   }

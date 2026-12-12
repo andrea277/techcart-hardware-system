@@ -50,7 +50,7 @@ export default function AdminDashboardPage() {
       <div className="kpi-grid">
         <div className="kpi-card">
           <span>Total Revenue</span>
-          <strong>${data.kpis.totalRevenue}</strong>
+          <strong>{Number(data.kpis.totalRevenue).toLocaleString()} EGP</strong>
         </div>
         <div className="kpi-card">
           <span>Total Orders</span>

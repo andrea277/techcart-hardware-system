@@ -1,6 +1,9 @@
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 
+const DISCOUNT_THRESHOLD = 10000;
+const DISCOUNT_RATE = 0.1;
+
 async function getCart(req, res, next) {
   try {
     let cart = await Cart.findOne({ user: req.user._id }).populate({
@@ -15,17 +18,20 @@ async function getCart(req, res, next) {
       cart = await Cart.create({ user: req.user._id, items: [] });
     }
 
-    let totalAmount = 0;
+    let subtotal = 0;
     const validItems = [];
     for (let i = 0; i < cart.items.length; i++) {
       const item = cart.items[i];
       if (item.product) {
-        totalAmount += item.product.price * item.quantity;
+        subtotal += item.product.price * item.quantity;
         validItems.push(item);
       }
     }
 
-    res.status(200).json({ items: validItems, totalAmount });
+    const discountAmount = subtotal >= DISCOUNT_THRESHOLD ? Math.round(subtotal * DISCOUNT_RATE) : 0;
+    const totalAmount = subtotal - discountAmount;
+
+    res.status(200).json({ items: validItems, subtotal, discountAmount, totalAmount });
   } catch (error) {
     next(error);
   }
@@ -108,7 +114,7 @@ async function updateCartItem(req, res, next) {
 async function clearCart(req, res, next) {
   try {
     await Cart.findOneAndUpdate({ user: req.user._id }, { $set: { items: [] } }, { upsert: true });
-    res.status(200).json({ items: [], totalAmount: 0 });
+    res.status(200).json({ items: [], subtotal: 0, discountAmount: 0, totalAmount: 0 });
   } catch (error) {
     next(error);
   }

@@ -70,12 +70,12 @@ export default function VendorPortalPage() {
     const rawValue = priceInputs[product._id] !== undefined ? priceInputs[product._id] : product.price;
     const newPrice = Number(rawValue);
     if (!newPrice || newPrice < 1) {
-      pushNotification('Invalid Price', 'Enter a valid price of $1 or more.', 'warning');
+      pushNotification('Invalid Price', 'Enter a valid price of 1 EGP or more.', 'warning');
       return;
     }
     try {
       await api.put(`/products/${product._id}`, { price: newPrice });
-      pushNotification('Price Updated', `${product.name} price updated to $${newPrice}.`, 'success');
+      pushNotification('Price Updated', `${product.name} price updated to ${newPrice.toLocaleString()} EGP.`, 'success');
       setPriceInputs((prev) => {
         const next = { ...prev };
         delete next[product._id];
@@ -150,7 +150,7 @@ export default function VendorPortalPage() {
                 <tr>
                   <th>Product</th>
                   <th>SKU</th>
-                  <th>Price ($)</th>
+                  <th>Price (EGP)</th>
                   <th>Current Stock</th>
                   <th>Add to Stock</th>
                 </tr>
@@ -166,7 +166,7 @@ export default function VendorPortalPage() {
                           type="number"
                           min="1"
                           aria-label={`Price for ${p.name}`}
-                          style={{ width: '90px' }}
+                          style={{ width: '105px' }}
                           value={priceInputs[p._id] !== undefined ? priceInputs[p._id] : p.price}
                           onChange={(e) =>
                             setPriceInputs((prev) => ({ ...prev, [p._id]: e.target.value }))
@@ -313,7 +313,7 @@ export default function VendorPortalPage() {
               </select>
             </>
           )}
-          <label htmlFor="p-price">Price ($)</label>
+          <label htmlFor="p-price">Price (EGP)</label>
           <input
             id="p-price"
             type="number"

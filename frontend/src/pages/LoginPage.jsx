@@ -72,14 +72,6 @@ export default function LoginPage() {
           {submitting ? 'Signing in...' : 'Login'}
         </button>
       </form>
-      <div className="demo-creds">
-        <p>Demo Accounts (Password: Password123!)</p>
-        <ul>
-          <li>Admin: admin@techcart.io</li>
-          <li>Vendor: vendor@techcart.io</li>
-          <li>Customer: customer@techcart.io</li>
-        </ul>
-      </div>
       <p className="muted-link">
         New here? <Link to="/register">Create an account</Link>
       </p>

@@ -3,7 +3,7 @@ import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export default function CatalogPage() {
-  const { user, pushNotification } = useAuth();
+  const { user, pushNotification, refreshCart } = useAuth();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [vendors, setVendors] = useState([]);
@@ -48,6 +48,7 @@ export default function CatalogPage() {
     }
     try {
       await api.post('/cart/items', { productId, quantity: 1 });
+      refreshCart();
       pushNotification('Added to Cart', `${productName} added to your shopping cart.`, 'success');
     } catch (err) {
       pushNotification('Cart Error', err.response?.data?.message || 'Unable to add item', 'error');
@@ -96,14 +97,14 @@ export default function CatalogPage() {
         <input
           type="number"
           aria-label="Minimum price"
-          placeholder="Min $"
+          placeholder="Min EGP"
           value={filters.minPrice}
           onChange={(e) => setFilters({ ...filters, minPrice: e.target.value, page: 1 })}
         />
         <input
           type="number"
           aria-label="Maximum price"
-          placeholder="Max $"
+          placeholder="Max EGP"
           value={filters.maxPrice}
           onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value, page: 1 })}
         />
@@ -140,7 +141,7 @@ export default function CatalogPage() {
                 </p>
                 <div className="product-footer">
                   <div>
-                    <strong className="price">${product.price}</strong>
+                    <strong className="price">{Number(product.price).toLocaleString()} EGP</strong>
                     <span className={product.stock <= product.lowStockThreshold ? 'stock-low' : 'stock-ok'}>
                       {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                     </span>

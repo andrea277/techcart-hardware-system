@@ -88,110 +88,113 @@ async function seedDatabase() {
       sku: 'GPU-NV-5060',
       brand: 'NVIDIA',
       description: 'Blackwell architecture GPU with DLSS 4 and PCIe 5.0 interface.',
-      price: 399,
+      price: 19500,
       stock: 18,
       lowStockThreshold: 5,
       category: catMap.gpus,
       vendor: vendor1._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/38bdf8?text=RTX+5060'
+      imageUrl: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'AMD Radeon RX 7800 XT 16GB',
       sku: 'GPU-AMD-7800XT',
       brand: 'AMD',
       description: 'High VRAM 1440p gaming graphics card with triple-fan cooling.',
-      price: 499,
+      price: 24500,
       stock: 9,
       lowStockThreshold: 4,
       category: catMap.gpus,
       vendor: vendor2._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/f87171?text=RX+7800+XT'
+      imageUrl: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'Intel Core i5-14600K 14-Core',
       sku: 'CPU-INT-14600K',
       brand: 'Intel',
       description: 'Unlocked 14th Gen desktop processor up to 5.3 GHz turbo.',
-      price: 279,
+      price: 13500,
       stock: 22,
       lowStockThreshold: 5,
       category: catMap.cpus,
       vendor: vendor1._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/60a5fa?text=Core+i5+14600K'
+      imageUrl: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'AMD Ryzen 7 7800X3D',
       sku: 'CPU-AMD-7800X3D',
       brand: 'AMD',
       description: '8-Core gaming processor with 96MB 3D V-Cache.',
-      price: 389,
+      price: 18900,
       stock: 4,
       lowStockThreshold: 5,
       category: catMap.cpus,
       vendor: vendor2._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/fb923c?text=Ryzen+7800X3D'
+      imageUrl: 'https://images.unsplash.com/photo-1555617981-dac3880eac6e?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'Corsair Vengeance 32GB DDR5-6000',
       sku: 'RAM-COR-32D5',
       brand: 'Corsair',
       description: 'Dual-channel 2x16GB CL30 DDR5 memory kit.',
-      price: 115,
+      price: 5600,
       stock: 30,
       lowStockThreshold: 8,
       category: catMap.ram,
       vendor: vendor1._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/facc15?text=32GB+DDR5'
+      imageUrl: 'https://images.unsplash.com/photo-1562976540-1502c2145186?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'MSI MAG B760M Mortar WiFi DDR5',
       sku: 'MB-MSI-B760M',
       brand: 'MSI',
       description: 'Micro-ATX LGA1700 motherboard with WiFi 6E and PCIe 5.0.',
-      price: 179,
+      price: 8800,
       stock: 14,
       lowStockThreshold: 4,
       category: catMap.motherboards,
       vendor: vendor1._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/a78bfa?text=B760M+WiFi'
+      imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'Samsung 990 PRO 2TB NVMe SSD',
       sku: 'SSD-SAM-990P2T',
       brand: 'Samsung',
       description: 'PCIe 4.0 M.2 solid state drive up to 7450 MB/s read.',
-      price: 169,
+      price: 8200,
       stock: 25,
       lowStockThreshold: 6,
       category: catMap.storage,
       vendor: vendor2._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/34d399?text=990+PRO+2TB'
+      imageUrl: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'Samsung Odyssey G5 27" 2K Curved',
       sku: 'MON-SAM-G527',
       brand: 'Samsung',
       description: '1440p 165Hz 1ms VA curved gaming monitor.',
-      price: 259,
+      price: 12500,
       stock: 3,
       lowStockThreshold: 5,
       category: catMap.peripherals,
       vendor: vendor2._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/22d3ee?text=Odyssey+G5+2K'
+      imageUrl: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80'
     },
     {
       name: 'AULA F75 Max Mechanical Keyboard',
       sku: 'KB-AULA-F75M',
       brand: 'AULA',
       description: '75% gasket-mounted mechanical keyboard with TFT screen and rotary knob.',
-      price: 89,
+      price: 4300,
       stock: 16,
       lowStockThreshold: 4,
       category: catMap.peripherals,
       vendor: vendor1._id,
-      imageUrl: 'https://placehold.co/600x400/0f172a/e2e8f0?text=AULA+F75+Max'
+      imageUrl: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80'
     }
   ]);
+
+  const sampleSubtotal = products[0].price + products[4].price;
+  const sampleTotal = sampleSubtotal - Math.round(sampleSubtotal * 0.1);
 
   const sampleOrder = await Order.create({
     orderNumber: 'TC-100001-888',
@@ -212,7 +215,7 @@ async function seedDatabase() {
         quantity: 1
       }
     ],
-    totalAmount: products[0].price + products[4].price,
+    totalAmount: sampleTotal,
     shippingAddress: {
       street: '14 El-Mirghany St, Heliopolis',
       city: 'Cairo',

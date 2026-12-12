@@ -34,12 +34,12 @@ export default function OrdersPage() {
               <ul className="order-items">
                 {order.items.map((item, idx) => (
                   <li key={idx}>
-                    {item.name} x {item.quantity} — ${item.price * item.quantity}
+                    {item.name} x {item.quantity} — {(item.price * item.quantity).toLocaleString()} EGP
                   </li>
                 ))}
               </ul>
               <p>
-                <strong>Total Paid: ${order.totalAmount}</strong> ({order.paymentIntentId})
+                <strong>Total Paid: {Number(order.totalAmount).toLocaleString()} EGP</strong> ({order.paymentIntentId})
               </p>
               {order.shipments && order.shipments.length > 0 && (
                 <div className="shipment-box">
